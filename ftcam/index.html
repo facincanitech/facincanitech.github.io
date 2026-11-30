@@ -123,7 +123,7 @@ footer a{color:var(--mut)}
 <div class="topbar"><div class="wrap"><nav>
   <a class="brand" href="#inicio"><img src="icone.png" alt="">FTCam</a>
   <div class="links">
-    <a href="#inicio" data-tab="inicio">Início</a><a href="#recursos" data-tab="recursos">Recursos</a><a href="#instalar" data-tab="instalar">Instalar</a><a href="#tv" data-tab="tv">TV e celular</a><a href="#privacidade" data-tab="privacidade">Privacidade</a><a href="#duvidas" data-tab="duvidas">Dúvidas</a>
+    <a href="#inicio" data-tab="inicio">Início</a><a href="#recursos" data-tab="recursos">Recursos</a><a href="#baixar" data-tab="baixar">Baixar</a><a href="#tutorial" data-tab="tutorial">Tutorial</a><a href="#ajuda" data-tab="ajuda">Ajuda</a>
   </div>
   <a class="mini" href="https://github.com/facincanitech/ftcam/releases/latest/download/FTCam-Setup.exe">Baixar</a>
 </nav></div></div>
@@ -205,7 +205,7 @@ footer a{color:var(--mut)}
   </div>
 </section>
 
-<section class="tab" data-tab="instalar">
+<section class="tab" data-tab="baixar">
   <h2>Instalar em 3 passos</h2>
   <p class="lead">O instalador confere e baixa tudo que precisa (Python, ffmpeg e os modelos de IA), pedindo permissão de administrador uma vez.</p>
   <div class="steps">
@@ -215,7 +215,7 @@ footer a{color:var(--mut)}
   </div>
 </section>
 
-<section class="tab" data-tab="tv">
+<section class="tab" data-tab="baixar">
   <h2>Na TV box e no celular</h2>
   <p class="lead">O app é só pra visualizar: ele conecta no FTCam do seu computador e mostra ao vivo, com som, e as gravações. Configurar câmeras, IA e gravação é sempre no computador. Como a tela vem do computador, o app acompanha as novidades sem precisar atualizar.</p>
   <div class="two">
@@ -238,7 +238,7 @@ footer a{color:var(--mut)}
   </div>
 </section>
 
-<section class="tab" data-tab="privacidade">
+<section class="tab" data-tab="ajuda">
   <h2>Seus dados ficam na sua casa</h2>
   <p class="lead">Nada passa por servidor nosso, porque não existe servidor nosso.</p>
   <div class="priv">
@@ -249,7 +249,7 @@ footer a{color:var(--mut)}
   </div>
 </section>
 
-<section class="tab" data-tab="instalar">
+<section class="tab" data-tab="baixar">
   <h2>O que precisa</h2>
   <div class="req">
     <div><b>Computador</b><ul><li>Windows 10 ou 11</li><li>4 GB de RAM (8 GB recomendado)</li><li>Qualquer processador dos últimos 10 anos</li><li>Ligado sempre que quiser gravar</li></ul></div>
@@ -258,7 +258,7 @@ footer a{color:var(--mut)}
   </div>
 </section>
 
-<section class="tab" data-tab="duvidas">
+<section class="tab" data-tab="ajuda">
   <h2>Dúvidas</h2>
   <details><summary>É grátis mesmo?</summary><p>É. Sem mensalidade, sem versão paga escondida e sem propaganda dentro do programa.</p></details>
   <details><summary>Preciso atualizar na mão?</summary><p>Não. O FTCam confere este site sozinho, baixa a versão nova e reinicia sem mexer nas suas gravações e ajustes. Dá pra desligar isso nos Ajustes.</p></details>
@@ -271,7 +271,7 @@ footer a{color:var(--mut)}
   </div>
 </section>
 
-<section class="tab" data-tab="privacidade">
+<section class="tab" data-tab="ajuda">
   <h2>Licença</h2>
   <div class="lic">
     <p>O FTCam tem <b>código aberto para consulta</b>: qualquer um pode ver como ele funciona.</p>
@@ -283,7 +283,66 @@ footer a{color:var(--mut)}
   </div>
 </section>
 
-<div class="next tab" data-tab="recursos instalar tv privacidade duvidas">
+<section class="tab" data-tab="tutorial">
+  <h2>Tutorial</h2>
+  <p class="lead">Passo a passo do FTCam — o que cada botão faz e como fazer cada coisa. Tudo é configurado no computador; o app é só pra assistir.</p>
+
+  <h3 style="margin:26px 0 10px">1. Instalar</h3>
+  <div class="grid">
+    <div class="feat"><h3>No computador</h3><p>Baixe o <b>FTCam-Setup.exe</b>, rode e siga a janelinha. Abre pelo atalho <b>FTCam</b>. É ele que grava e faz tudo — deixe esse PC ligado.</p></div>
+    <div class="feat"><h3>No celular</h3><p>Baixe o <b>FTCam-Celular.apk</b> e instale (permita "fontes desconhecidas" quando pedir). É só pra assistir.</p></div>
+    <div class="feat"><h3>Na TV box</h3><p>Baixe o <b>FTCamTV.apk</b> (TV box e Fire TV). Navega pelo controle remoto.</p></div>
+  </div>
+
+  <h3 style="margin:30px 0 10px">2. Adicionar sua câmera</h3>
+  <ul style="color:var(--mut);line-height:1.9;margin-left:18px">
+    <li>No FTCam do PC, abra <b>Sistema</b> e use <b>Adicionar câmera</b> (ou <b>Procurar na rede</b>).</li>
+    <li>Informe o IP, usuário e senha da câmera. Na <b>Tapo</b>, crie uma "Conta da câmera" no app Tapo (só letras e números) e use ela aqui.</li>
+  </ul>
+
+  <h3 style="margin:30px 0 10px">3. A tela do FTCam — o que cada ícone faz</h3>
+  <div class="grid">
+    <div class="feat"><h3>🔔 Sino</h3><p>Notificações: os alertas de movimento que a IA confirmou.</p></div>
+    <div class="feat"><h3>🖥️ Sistema</h3><p>Status do PC (processador, disco), adicionar câmeras, ajustes e atualização.</p></div>
+    <div class="feat"><h3>▦ Grade</h3><p>Troca o layout: uma câmera grande ou várias na grade.</p></div>
+    <div class="feat"><h3>🕑 Linha do tempo</h3><p>Abre as gravações pra você voltar no tempo.</p></div>
+    <div class="feat"><h3>@ Conta</h3><p>Entrar com sua conta Google pra ver de qualquer lugar (veja o passo 6).</p></div>
+    <div class="feat"><h3>Clicar na câmera</h3><p>Abre o menu dela: qualidade, formato, som, capturar, detecção e tela cheia.</p></div>
+  </div>
+
+  <h3 style="margin:30px 0 10px">4. Qualidade e som</h3>
+  <ul style="color:var(--mut);line-height:1.9;margin-left:18px">
+    <li><b>Resolução/qualidade:</b> clique na câmera → <b>Qualidade da imagem</b> (Baixa/Média/Alta). O botão <b>Alta</b> mostra em HD (gasta mais).</li>
+    <li><b>Som:</b> com 1 câmera o som já vem ligado; em tela cheia numa câmera, o som segue pra ela; na grade com várias, fica mudo e você escolhe clicando no som da câmera.</li>
+    <li><b>Volume:</b> a barrinha no lado direito. Ele lembra do volume, da qualidade e do mudo entre reinícios.</li>
+  </ul>
+
+  <h3 style="margin:30px 0 10px">5. Gravações</h3>
+  <p style="color:var(--mut)">O FTCam grava só os <b>alertas de movimento</b> (clipes curtos) e apaga depois dos dias que você escolher. Pra ver, use a <b>linha do tempo</b> (🕑) e escolha o momento; dá pra assistir e baixar.</p>
+
+  <h3 style="margin:30px 0 10px">6. Ver de fora de casa (sem abrir porta)</h3>
+  <ul style="color:var(--mut);line-height:1.9;margin-left:18px">
+    <li>No PC: clique no <b>@</b> → <b>Entrar com a conta Google</b> (abre o navegador, você loga, pronto).</li>
+    <li>No celular: abra o app → <b>Entrar com Google</b> → use a <b>mesma conta</b>.</li>
+    <li>Com a mesma conta nos dois, o celular já vê suas câmeras <b>de qualquer lugar</b> — sem QR. O vídeo vai direto do seu PC pro celular (como uma videochamada).</li>
+    <li>Fora do Wi-Fi gasta um pouco de dados; em casa no Wi-Fi é direto.</li>
+  </ul>
+
+  <h3 style="margin:30px 0 10px">7. No celular</h3>
+  <ul style="color:var(--mut);line-height:1.9;margin-left:18px">
+    <li>Logado, abre nas <b>suas câmeras</b> automaticamente.</li>
+    <li>O botão <b>⚙</b> no canto abre o menu: ver suas câmeras, abrir o painel completo pela rede de casa, configurar endereço ou sair da conta.</li>
+  </ul>
+
+  <h3 style="margin:30px 0 10px">8. Atualização e problemas</h3>
+  <ul style="color:var(--mut);line-height:1.9;margin-left:18px">
+    <li><b>Atualiza sozinho:</b> o FTCam baixa as versões novas e reinicia sozinho; você não precisa baixar de novo.</li>
+    <li><b>Travou a imagem?</b> Ele se recupera sozinho; se quiser, feche e abra de novo.</li>
+    <li><b>Não conecta de fora?</b> Veja se o PC está ligado e se você entrou com a mesma conta nos dois.</li>
+  </ul>
+</section>
+
+<div class="next tab" data-tab="recursos baixar tutorial ajuda">
   <a class="btn pri" href="https://github.com/facincanitech/ftcam/releases/latest/download/FTCam-Setup.exe"><span>Baixar o programa (Windows)<small>FTCam-Setup.exe</small></span></a>
   <a class="btn sec" href="https://github.com/facincanitech/ftcam/releases/latest/download/FTCam-Celular.apk"><span>App do celular<small>FTCam-Celular.apk</small></span></a>
   <a class="btn sec" href="https://github.com/facincanitech/ftcam/releases/latest/download/FTCamTV.apk"><span>App da TV box<small>FTCamTV.apk</small></span></a>
