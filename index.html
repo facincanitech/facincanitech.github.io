@@ -147,6 +147,28 @@
             width: 100%;
         }
 
+        .category-header {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 28px;
+            color: #6b7a99;
+            font-size: 0.8em;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .category-header:first-child { margin-top: 0; }
+
+        .category-header::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
         .project-card {
             background: linear-gradient(145deg, #10141e, #0a0c13);
             border-radius: 18px;
@@ -342,12 +364,7 @@
     </div>
 
     <div class="projects-container">
-        <a href="https://facincanitech.github.io/thoth-site/" class="project-card card-ferus">
-            <div class="icon-wrapper"><img src="assets/logos/thoth_chat.png" alt="Thoth Messenger"></div>
-            <h2>Thoth Messenger</h2>
-            <p>Rede social de mensagens em tempo real, sem edição ou filtro — você é o que pensa, não só o que decide mostrar.</p>
-            <span class="tag">Rede Social</span>
-        </a>
+        <div class="category-header"><span>IA</span></div>
         <a href="https://facincanitech.github.io/ftcam/" class="project-card card-ftcam">
             <div class="icon-wrapper"><img src="assets/logos/ftcam.png" alt="FTCam"></div>
             <h2>FTCam</h2>
@@ -359,6 +376,32 @@
             <h2>Sugran</h2>
             <p>Uma IA amiga que conversa com você no navegador, lembra do que já falaram e às vezes puxa assunto sozinha. Entra com conta Google.</p>
             <span class="tag">IA</span>
+        </a>
+        <a href="https://facincanitech.github.io/musecall/" class="project-card card-musecall">
+            <div class="icon-wrapper"><img src="assets/logos/musecall.png" alt="MuseCall"></div>
+            <h2>MuseCall</h2>
+            <p>Sala de call onde humanos falam por voz e cada Muse participa por chat com TTS. Sem cadastro, só nome e link.</p>
+            <span class="tag">Chamada</span>
+        </a>
+        <a href="https://cronos-app.facincanitech.workers.dev/" class="project-card card-cronos">
+            <div class="icon-wrapper"><img src="assets/logos/cronos.png" alt="Cronos"></div>
+            <h2>Cronos</h2>
+            <p>App de agenda conversacional: converse com uma IA que organiza seus compromissos e ajuda na rotina do dia a dia.</p>
+            <span class="tag">Produtividade</span>
+        </a>
+        <a href="https://github.com/facincanitech/facincanitech.github.io/releases/download/aegis-v1/Aegis.exe" class="project-card card-aegis">
+            <div class="icon-wrapper"><img src="assets/logos/aegis.png" alt="Aegis"></div>
+            <h2>Aegis</h2>
+            <p>Programa desktop que usa IA para criar minutas de processos jurídicos.</p>
+            <span class="tag">Download</span>
+        </a>
+
+        <div class="category-header"><span>Ferramentas</span></div>
+        <a href="https://facincanitech.github.io/thoth-site/" class="project-card card-ferus">
+            <div class="icon-wrapper"><img src="assets/logos/thoth_chat.png" alt="Thoth Messenger"></div>
+            <h2>Thoth Messenger</h2>
+            <p>Rede social de mensagens em tempo real, sem edição ou filtro — você é o que pensa, não só o que decide mostrar.</p>
+            <span class="tag">Rede Social</span>
         </a>
         <a href="https://facincanitech.github.io/repic/" class="project-card card-repic">
             <div class="icon-wrapper"><img src="assets/logos/repic.svg" alt="RePic"></div>
@@ -372,23 +415,11 @@
             <p>Chamada de voz, webcam e tela no navegador. Simples, direto e sem conta: escolhe um nome, cria a sala e manda o link.</p>
             <span class="tag">Chamada</span>
         </a>
-        <a href="https://facincanitech.github.io/musecall/" class="project-card card-musecall">
-            <div class="icon-wrapper"><img src="assets/logos/musecall.png" alt="MuseCall"></div>
-            <h2>MuseCall</h2>
-            <p>Sala de call onde humanos falam por voz e cada Muse participa por chat com TTS. Sem cadastro, só nome e link.</p>
-            <span class="tag">Chamada</span>
-        </a>
         <a href="https://facincanitech.github.io/Sonor/" class="project-card card-sonorhub">
             <div class="icon-wrapper"><img src="assets/logos/sonor.png" alt="Sonor"></div>
             <h2>Sonor</h2>
             <p>Central de notícias e informações atualizadas em um só lugar.</p>
             <span class="tag">Notícias</span>
-        </a>
-        <a href="https://cannavida.pages.dev/" class="project-card card-cannalegal">
-            <div class="icon-wrapper"><img src="assets/logos/cannalegal.png" alt="CannaVida"></div>
-            <h2>CannaVida</h2>
-            <p>Jogo de cultivo educativo sobre cannabis, direto no navegador.</p>
-            <span class="tag">Jogo</span>
         </a>
         <a href="https://facincanitech.github.io/Cannaguia/" class="project-card card-canna">
             <div class="icon-wrapper"><img src="assets/logos/cannaguia.png" alt="CannaGuia"></div>
@@ -396,23 +427,11 @@
             <p>Guia interativo sobre cannabis medicinal, cultivo e regulamentação no Brasil.</p>
             <span class="tag">Informativo</span>
         </a>
-        <a href="https://cronos-app.facincanitech.workers.dev/" class="project-card card-cronos">
-            <div class="icon-wrapper"><img src="assets/logos/cronos.png" alt="Cronos"></div>
-            <h2>Cronos</h2>
-            <p>App de agenda conversacional: converse com uma IA que organiza seus compromissos e ajuda na rotina do dia a dia.</p>
-            <span class="tag">Produtividade</span>
-        </a>
         <a href="https://facincanitech.github.io/ftz/" class="project-card card-ftz">
             <div class="icon-wrapper"><img src="assets/logos/ftz.png" alt="FTZ Bot"></div>
             <h2>FTZ Bot</h2>
             <p>Bot de Discord para gestão completa de servidores DayZ (Nitrado): killfeed, economia, loja in-game, radar de zonas e anti-cheat.</p>
             <span class="tag">Discord Bot</span>
-        </a>
-        <a href="https://github.com/facincanitech/facincanitech.github.io/releases/download/aegis-v1/Aegis.exe" class="project-card card-aegis">
-            <div class="icon-wrapper"><img src="assets/logos/aegis.png" alt="Aegis"></div>
-            <h2>Aegis</h2>
-            <p>Programa desktop que usa IA para criar minutas de processos jurídicos.</p>
-            <span class="tag">Download</span>
         </a>
         <a href="https://facincanitech.github.io/Zion/" class="project-card card-starveu">
             <div class="icon-wrapper"><img src="assets/logos/zion.png" alt="Zion"></div>
@@ -432,6 +451,20 @@
             <p>Mineração via navegador que transforma seu tempo em ativos digitais únicos com valor real em BRL.</p>
             <span class="tag">Cripto</span>
         </a>
+        <a href="https://facincanitech.github.io/VoiceMail/" class="project-card card-voicemail">
+            <div class="icon-wrapper">📧</div>
+            <h2>VoiceMail</h2>
+            <p>Envie e-mails por comando de voz de forma rápida e prática.</p>
+            <span class="tag">Email</span>
+        </a>
+
+        <div class="category-header"><span>Jogos</span></div>
+        <a href="https://cannavida.pages.dev/" class="project-card card-cannalegal">
+            <div class="icon-wrapper"><img src="assets/logos/cannalegal.png" alt="CannaVida"></div>
+            <h2>CannaVida</h2>
+            <p>Jogo de cultivo educativo sobre cannabis, direto no navegador.</p>
+            <span class="tag">Jogo</span>
+        </a>
         <a href="https://facincanitech.github.io/StarVeu/" class="project-card card-zion">
             <div class="icon-wrapper">✨</div>
             <h2>StarVeu</h2>
@@ -443,12 +476,6 @@
             <h2>Snake</h2>
             <p>Apenas um jogo de cobrinhas.</p>
             <span class="tag">Game</span>
-        </a>
-        <a href="https://facincanitech.github.io/VoiceMail/" class="project-card card-voicemail">
-            <div class="icon-wrapper">📧</div>
-            <h2>VoiceMail</h2>
-            <p>Envie e-mails por comando de voz de forma rápida e prática.</p>
-            <span class="tag">Email</span>
         </a>
         <a href="https://facincanitech.github.io/Vulcanis/" class="project-card card-vulacanis">
             <div class="icon-wrapper">🎮</div>
