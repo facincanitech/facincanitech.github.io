@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FTCam Web</title>
+<meta name="description" content="Veja as câmeras e as gravações do seu FTCam pelo navegador, de qualquer lugar.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- o login fica guardado neste navegador: só deixa a página falar com o Supabase e mostrar arquivos dela mesma -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://xiomzdbvlubzygqevupc.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="../icone.png">
+<!--
+  FTCam Web: SÓ visualização (ao vivo e gravações). Nada aqui muda ajuste do FTCam.
+  O vídeo e os arquivos vêm DIRETO do computador por WebRTC; o Supabase só leva o "aperto de mão"
+  (o mesmo do app de fora de casa). Por ser https, o site não consegue falar com o PC pela rede de casa.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050508;--card:#0d1119;--card2:#111725;--line:rgba(255,255,255,.08);--txt:#e8edf5;--mut:#8b97ad;--acc:#3b82f6;--acc2:#60a5fa;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+html,body{min-height:100%}
+body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;-webkit-tap-highlight-color:transparent}
+body.travado{overflow:hidden}
+a{color:var(--acc2)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.mut{color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px rgba(34,197,94,.6)}.dot.off{background:var(--bad)}
+.chip{font-size:.75em;padding:2px 9px;border-radius:50px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid transparent;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.btn:hover{background:#2563eb}
+.btn.sec{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--txt)}
+.btn.sec:hover{border-color:rgba(59,130,246,.5)}
+.ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);flex:none}
+.ib:hover{border-color:rgba(59,130,246,.5)}
+.ib svg{width:20px;height:20px}
+.lnk{background:none;border:0;color:var(--acc2);padding:4px 6px}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 22px;background:radial-gradient(ellipse 700px 420px at 50% 0%,#132a4a 0%,#0c1a30 45%,var(--bg) 85%)}
+.login .logo{width:88px;height:88px;border-radius:22px;box-shadow:0 0 60px 10px rgba(59,130,246,.35)}
+.login h1{font-size:2.3em;margin:18px 0 6px;letter-spacing:-.5px}
+.login h1 span{color:var(--acc2)}
+.login .sub{color:var(--mut);max-width:440px;margin-bottom:26px}
+.google{display:inline-flex;align-items:center;gap:12px;padding:12px 22px;border-radius:12px;border:0;background:#fff;color:#1f1f1f;font-weight:600;font-size:1.02em;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.google:hover{background:#f1f3f4}
+.google svg{width:22px;height:22px}
+.login .erro{margin-top:16px;color:#fca5a5;max-width:440px}
+.pontos{list-style:none;margin-top:30px;display:grid;gap:10px;max-width:460px;text-align:left}
+.pontos li{display:flex;gap:10px;color:var(--mut);font-size:.92em}
+.pontos li:before{content:"✓";color:var(--ok);font-weight:700}
+.login .volta{margin-top:30px;color:var(--mut);font-size:.9em}
+
+/* ---------- topo ---------- */
+.topo{position:sticky;top:0;z-index:10;background:rgba(5,5,8,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.barra{display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.1em;color:var(--txt);text-decoration:none}
+.marca img{width:32px;height:32px;border-radius:9px}
+.marca small{font-size:.62em;font-weight:600;color:var(--acc2);border:1px solid rgba(59,130,246,.4);border-radius:6px;padding:0 6px}
+.abas{display:flex;gap:4px;margin-left:8px}
+.abas button{background:none;border:0;color:var(--mut);padding:7px 15px;border-radius:50px;font-size:.95em}
+.abas button.on{color:#fff;background:rgba(59,130,246,.2)}
+.quem{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0;font-size:.88em}
+.quem span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+@media(max-width:640px){.abas{order:3;width:100%;margin:0}.abas button{flex:1}.quem span{max-width:150px}}
+main{padding:22px 0 60px}
+
+/* ---------- ao vivo ---------- */
+.pc{margin-bottom:34px}
+.pccab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pccab h2{display:flex;align-items:center;gap:9px;font-size:1.2em}
+.pccab .nota{color:var(--warn);font-size:.85em;width:100%}
+.pccab .nota:empty{display:none}
+.aviso{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);color:#fcd34d;border-radius:12px;padding:10px 14px;font-size:.9em;margin-bottom:12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cam{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#0f1622,#0a0d14);padding:0;text-align:left;display:block;width:100%;transition:transform .15s,border-color .15s}
+.cam:hover:not(:disabled){border-color:rgba(59,130,246,.6);transform:translateY(-2px)}
+.cam:disabled{cursor:default;opacity:.55}
+.cam .ico{position:absolute;inset:0;display:grid;place-items:center;color:#2a3547}
+.cam .ico svg{width:46px;height:46px}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.cam img.ok{opacity:1}
+.cam .rot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:.95em}
+.cam .rot b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam .selo{position:absolute;top:10px;right:10px;font-size:.72em;background:rgba(0,0,0,.6);color:#fff;padding:2px 9px;border-radius:50px}
+.cam .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;opacity:0;transition:opacity .2s;color:#fff}
+.cam .play svg{width:24px;height:24px;margin-left:3px}
+.cam:hover:not(:disabled) .play{opacity:1}
+.vazio-geral{text-align:center;max-width:520px;margin:60px auto;color:var(--mut)}
+.vazio-geral h2{color:var(--txt);margin-bottom:8px}
+
+/* ---------- visor (ao vivo de uma câmera) ---------- */
+.visor{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
+.visor video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vtopo,.vbase{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+.vtopo{background:linear-gradient(rgba(0,0,0,.7),transparent);padding-top:max(12px,env(safe-area-inset-top))}
+.vbase{margin-top:auto;background:linear-gradient(transparent,rgba(0,0,0,.75));padding-bottom:max(14px,env(safe-area-inset-bottom));flex-wrap:wrap}
+.visor .ib{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.15);color:#fff}
+.vtit{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.25}
+.vtit b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtit span{font-size:.8em;color:#b6c2d4;display:flex;align-items:center;gap:6px}
+.vres{font-size:.78em;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);border-radius:50px;padding:3px 10px;white-space:nowrap}
+.seg{display:inline-flex;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:#cbd5e1;padding:6px 14px;border-radius:9px;font-weight:600;font-size:.9em}
+.seg button.on{background:var(--acc);color:#fff}
+.dica{flex:1;min-width:0;font-size:.8em;color:#fcd34d}
+.vmsg{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#cbd5e1;pointer-events:none}
+.vmsg p{max-width:420px}
+.vmsg .btn{pointer-events:auto}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--acc2);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* ---------- gravações ---------- */
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.filtros select,.filtros input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color-scheme:dark}
+.filtros .dia{display:flex;gap:6px;align-items:center}
+.filtros .dia .ib{width:38px;height:38px}
+.info{color:var(--mut);margin:30px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.glista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.grav{display:block;width:100%;padding:0;text-align:left;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);transition:border-color .15s,transform .15s}
+.grav:hover{border-color:rgba(59,130,246,.6);transform:translateY(-2px)}
+.gimg{position:relative;aspect-ratio:16/9;background:linear-gradient(160deg,#0f1622,#0a0d14)}
+.gimg .ico{position:absolute;inset:0;display:grid;place-items:center;color:#2a3547}
+.gimg .ico svg{width:36px;height:36px}
+.gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.gimg img.ok{opacity:1}
+.gimg .hora,.gimg .dur{position:absolute;bottom:8px;font-size:.78em;background:rgba(0,0,0,.65);color:#fff;padding:1px 8px;border-radius:6px}
+.gimg .hora{left:8px;font-weight:600}.gimg .dur{right:8px}
+.ginfo{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.ginfo b{font-size:.95em}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:.74em;padding:1px 8px;border-radius:6px;background:rgba(59,130,246,.14);color:var(--acc2)}
+.ginfo small{color:var(--mut);font-size:.78em}
+
+/* ---------- clipe ---------- */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.mcaixa{width:100%;max-width:980px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;max-height:100%}
+.mcab{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.mcab b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvid{position:relative;background:#000;aspect-ratio:16/9;max-height:72vh}
+.mvid video{width:100%;height:100%;display:block;background:#000}
+.prog{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cbd5e1;padding:20px;text-align:center}
+.prog .trilho{width:min(360px,80%);height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .trilho i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.mpe{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.mpe span{flex:1;color:var(--mut);font-size:.88em;min-width:180px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#1e293b;border:1px solid var(--line);color:var(--txt);padding:10px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:min(520px,92vw);font-size:.92em;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ======================= login ======================= -->
+<section id="telaLogin" class="login" hidden>
+  <img src="../icone.png" alt="" class="logo">
+  <h1>FTCam <span>Web</span></h1>
+  <p class="sub">Veja suas câmeras ao vivo e as gravações de qualquer lugar, direto do navegador.</p>
+  <button id="btnGoogle" class="google" type="button">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+    Entrar com Google</button>
+  <p id="loginErro" class="erro" hidden></p>
+  <ul class="pontos">
+    <li>Use a mesma conta Google do FTCam do computador, ou a conta que o dono convidou.</li>
+    <li>Só para ver: os ajustes continuam no FTCam do computador.</li>
+    <li>O vídeo vem direto do seu computador. Nada fica guardado na nuvem.</li>
+  </ul>
+  <a href="../" class="volta">← Conhecer o FTCam</a>
+</section>
+
+<!-- ======================= app ======================= -->
+<div id="telaApp" hidden>
+  <header class="topo"><div class="wrap barra">
+    <a class="marca" href="../"><img src="../icone.png" alt="">FTCam <small>web</small></a>
+    <nav class="abas">
+      <button type="button" data-aba="vivo" class="on">Ao vivo</button>
+      <button type="button" data-aba="grav">Gravações</button>
+    </nav>
+    <div class="quem"><span id="email"></span><button id="btnSair" type="button" class="lnk">Sair</button></div>
+  </div></header>
+
+  <main class="wrap">
+    <section id="abaVivo">
+      <div id="pcs"><p class="info"><span class="spin"></span>Procurando seus computadores…</p></div>
+    </section>
+
+    <section id="abaGrav" hidden>
+      <div class="filtros">
+        <select id="gPC" aria-label="Computador"></select>
+        <select id="gCam" aria-label="Câmera"></select>
+        <div class="dia">
+          <button id="gAntes" type="button" class="ib" title="Dia anterior" aria-label="Dia anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          <input id="gDia" type="date" aria-label="Dia">
+          <button id="gDepois" type="button" class="ib" title="Próximo dia" aria-label="Próximo dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <span id="gConta" class="mut"></span>
+      </div>
+      <div id="gInfo" class="info" hidden></div>
+      <div id="gLista" class="glista"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ======================= ao vivo de uma câmera ======================= -->
+<div id="visor" class="visor" hidden>
+  <video id="vid" playsinline autoplay></video>
+  <div class="vtopo">
+    <button id="vFechar" type="button" class="ib" title="Voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div class="vtit"><b id="vNome"></b><span><i id="vDot" class="dot"></i><span id="vEst"></span></span></div>
+    <span id="vRes" class="vres" hidden></span>
+  </div>
+  <div id="vMsg" class="vmsg" hidden><div id="vSpin" class="spin"></div><p id="vMsgT"></p><button id="vDeNovo" type="button" class="btn">Tentar de novo</button></div>
+  <div class="vbase">
+    <div class="seg" role="group" aria-label="Qualidade">
+      <button type="button" data-q="alta">Alta</button><button type="button" data-q="leve">Leve</button>
+    </div>
+    <span id="vDica" class="dica"></span>
+    <button id="vSom" type="button" class="ib" title="Som" aria-label="Som"></button>
+    <button id="vTela" type="button" class="ib" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+  </div>
+</div>
+
+<!-- ======================= uma gravação ======================= -->
+<div id="clipe" class="modal" hidden>
+  <div class="mcaixa">
+    <div class="mcab"><b id="cTit"></b><button id="cFechar" type="button" class="ib" title="Fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="mvid">
+      <video id="cVid" controls playsinline hidden></video>
+      <div id="cProg" class="prog"><p id="cProgT">Trazendo o vídeo do computador…</p><div class="trilho"><i id="cBarra"></i></div></div>
+    </div>
+    <div class="mpe"><span id="cInfo"></span><a id="cBaixar" class="btn sec" hidden>Baixar vídeo</a></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+"use strict";
+const SUPA = "https://xiomzdbvlubzygqevupc.supabase.co";
+const PUB = "sb_publishable_wfTKS6Y6yTbyeRlLfaFKUg_HSJpURrG";   // chave pública (a mesma do app)
+const VERSAO_WEB = [1, 2, 3];   // FTCam do PC a partir desta versão manda prévias, gravações e HD pra cá
+const STUN = [{urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"]}];
+const NO_PC = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+// teste no próprio computador: dá pra apontar a conversa pra um servidor de teste (nunca no site publicado)
+const FUNCS = (NO_PC && new URLSearchParams(location.search).get("sinal")) || SUPA + "/functions/v1/";
+const CHAVE = "ftcamWeb.conta";
+const $ = s => document.querySelector(s);
+
+const estado = {aparelhos: [], aba: "vivo", visor: null, mudo: false, assinatura: ""};
+const canais = {};          // um canal de dados por computador (prévias e gravações)
+const previas = new Map();  // "pc/câmera" → <img> (reaproveitada quando a lista atualiza)
+
+// ------------------------------------------------------------------ utilidades
+function el(tag, props, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;   // texto vindo do PC/Supabase entra SEMPRE como texto
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const f of filhos) if (f != null) e.append(f);
+  return e;
+}
+function svg(d, extra) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor");
+  s.setAttribute("stroke-width", "1.8"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+  s.innerHTML = d;   // só desenhos fixos daqui de dentro
+  if (extra) s.setAttribute("fill", extra);
+  return s;
+}
+const ICONES = {
+  camera: '<path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/>',
+  filme: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  play: '<path d="M7 4v16l13-8z"/>',
+  som: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  mudo: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/>',
+};
+let toastT = null;
+function toast(msg, ms) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true }, ms || 5000);
+}
+const pad = n => String(n).padStart(2, "0");
+const diaISO = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const fmtHora = t => new Date(t * 1000).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+const fmtData = t => new Date(t * 1000).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric"});
+function fmtDur(s) { s = Math.round(s || 0); return s >= 60 ? Math.floor(s / 60) + " min " + pad(s % 60) + " s" : s + " s" }
+const fmtMB = b => (b / 1048576).toFixed(b >= 10485760 ? 0 : 1).replace(".", ",") + " MB";
+function haQuanto(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (!(s >= 0)) return "";
+  if (s < 120) return "agora há pouco";
+  if (s < 3600) return "há " + Math.round(s / 60) + " min";
+  if (s < 86400) return "há " + Math.round(s / 3600) + " h";
+  return "há " + Math.round(s / 86400) + " dias";
+}
+function suporta(ap) {
+  const v = String(ap.versao || "").split(".").map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) if ((v[i] || 0) !== VERSAO_WEB[i]) return (v[i] || 0) > VERSAO_WEB[i];
+  return true;
+}
+let acordar = () => {};
+function espera(ms) {   // dorme, mas acorda antes se a tela mudar (aba, visor, voltar pra página)
+  return new Promise(ok => { const t = setTimeout(ok, ms); acordar = () => { clearTimeout(t); ok() } });
+}
+
+// ------------------------------------------------------------------ conta Google (Supabase)
+const conta = {
+  ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) } catch { return null } },
+  salvar(c) { localStorage.setItem(CHAVE, JSON.stringify(c)) },
+  apagar() { localStorage.removeItem(CHAVE) },
+};
+function voltaDoLogin() {
+  // o Google volta pra cá com o login depois do "#"; guarda e tira da barra de endereço
+  if (!location.hash || location.hash.length < 2) return "";
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.get("access_token") && !h.get("error")) return "";
+  history.replaceState(null, "", location.pathname + location.search);
+  if (h.get("access_token")) {
+    conta.salvar({acesso: h.get("access_token"), renova: h.get("refresh_token"),
+                  vence: Date.now() + (Number(h.get("expires_in")) || 3600) * 1000});
+    return "";
+  }
+  return h.get("error_description") || h.get("error") || "erro";
+}
+function entrar() {
+  const aqui = location.origin + location.pathname.replace(/index\.html$/, "");
+  location.href = SUPA + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(aqui);
+}
+let renovando = null;
+async function token(forcar) {
+  const c = conta.ler();
+  if (!c) return null;
+  if (!forcar && Date.now() < c.vence - 60000) return c.acesso;
+  if (!renovando) renovando = (async () => {
+    try {
+      const r = await fetch(SUPA + "/auth/v1/token?grant_type=refresh_token", {method: "POST",
+        headers: {apikey: PUB, "Content-Type": "application/json"}, body: JSON.stringify({refresh_token: c.renova})});
+      if (r.status === 400 || r.status === 401) {
+        const agora = conta.ler();
+        if (agora && agora.renova !== c.renova) return agora.acesso;   // outra aba já renovou
+        return null;
+      }
+      if (!r.ok) return c.acesso;   // Supabase fora do ar: tenta com o que tem
+      const j = await r.json();
+      conta.salvar({acesso: j.access_token, renova: j.refresh_token, vence: Date.now() + (j.expires_in || 3600) * 1000});
+      return j.access_token;
+    } catch { return c.acesso } finally { renovando = null }
+  })();
+  return renovando;
+}
+function emailDoToken(t) {
+  try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || "" } catch { return "" }
+}
+function sair(motivo) {
+  const c = conta.ler();
+  for (const k in canais) canais[k].fechar();
+  if (estado.visor) fecharVisor(true);
+  conta.apagar();
+  if (c && !motivo && !NO_PC) fetch(SUPA + "/auth/v1/logout", {method: "POST", headers: {apikey: PUB, Authorization: "Bearer " + c.acesso}}).catch(() => {});
+  if (motivo) sessionStorage.setItem("ftcamWeb.aviso", motivo);
+  location.replace(location.pathname + location.search);
+}
+
+// ------------------------------------------------------------------ Supabase (só o aperto de mão)
+async function post(fn, corpo, keepalive) {
+  const r = await fetch(FUNCS + fn, {method: "POST", keepalive: !!keepalive, body: JSON.stringify(corpo),
+    headers: {"Content-Type": "application/json", apikey: PUB, Authorization: "Bearer " + PUB}});
+  let j = {};
+  try { j = await r.json() } catch {}
+  j._status = r.status;
+  return j;
+}
+async function sinal(id, extra) { return post("ftcam-sinal", Object.assign({id, token: await token()}, extra)) }
+
+// TURN: cada pedido gasta da cota diária do PC; a credencial vale horas, então guarda e reaproveita
+const iceGuardado = {};
+async function iceDe(id) {
+  const g = iceGuardado[id];
+  if (g && Date.now() - g.t < 3600e3) return g;
+  let r = {};
+  try { r = await post("ftcam-ice", {acao: "ice", id}) } catch {}
+  const v = {t: Date.now(), servers: r.iceServers || STUN, cota: r.turn === false && r.motivo === "limite diário"};
+  if (r.turn) iceGuardado[id] = v;
+  return v;
+}
+function esperaCandidatos(pc, ms) {
+  return new Promise(ok => {
+    if (pc.iceGatheringState === "complete") return ok();
+    const t = setTimeout(ok, ms);
+    pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); ok() } });
+  });
+}
+
+// Uma conversa WebRTC com o FTCam do PC. Depois de conectar, tudo vem direto do PC.
+class Conexao {
+  constructor(ap, pedido, montar) {
+    this.ap = ap; this.pedido = pedido; this.montar = montar;
+    this.sessao = "w" + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join("");
+    this.ao = {}; this.fim = false; this.pc = null; this.respondeu = false;
+  }
+  avisa(nome, ...a) { try { this.ao[nome] && this.ao[nome](...a) } catch (e) { console.error(e) } }
+  async abrir() {
+    try {
+      const ice = await iceDe(this.ap.id);
+      if (this.fim) return;
+      if (ice.cota) this.avisa("cota");
+      const pc = this.pc = new RTCPeerConnection({iceServers: ice.servers});
+      this.montar(pc);
+      let ofertaFoi = false;
+      pc.onicecandidate = e => {
+        // os que chegam até a oferta sair já vão dentro dela; os atrasados vão um a um
+        if (ofertaFoi && e.candidate && e.candidate.candidate)
+          this.manda("ice", {candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex});
+      };
+      pc.onconnectionstatechange = () => {
+        const s = pc.connectionState;
+        if (s === "connected") { clearTimeout(this.prazo); this.avisa("conectou") }
+        else if (s === "disconnected") this.avisa("estado", "reconectando…")
+        else if (s === "failed") this.falhar("falhou");
+      };
+      await pc.setLocalDescription(await pc.createOffer());
+      await esperaCandidatos(pc, 2500);
+      if (this.fim) return;
+      ofertaFoi = true;
+      const d = pc.localDescription;
+      const r = await sinal(this.ap.id, {acao: "enviar", sessao: "_novas", lado: "app", tipo: "oferta",
+        payload: Object.assign({sessao: this.sessao}, this.pedido, {sdp: {type: d.type, sdp: d.sdp}})});
+      if (this.fim) return;
+      if (r.erro) return this.falhar(r._status === 401 ? "acesso" : "sinal");
+      this.ofertou = true;
+      this.prazo = setTimeout(() => { if (!this.respondeu) this.falhar("sem resposta") }, 20000);
+      this.escutar();
+    } catch (e) {
+      console.warn(e);
+      this.falhar("sinal");
+    }
+  }
+  manda(tipo, payload) {
+    sinal(this.ap.id, {acao: "enviar", sessao: this.sessao, lado: "app", tipo, payload}).catch(() => {});
+  }
+  escutar() {
+    let desde = "1970-01-01T00:00:00Z";
+    const laco = async () => {
+      if (this.fim) return;
+      try {
+        const r = await sinal(this.ap.id, {acao: "buscar", sessao: this.sessao, lado: "app", desde});
+        for (const s of r.sinais || []) {
+          if (this.fim) return;
+          desde = s.criado_em;
+          if (s.tipo === "resposta" && s.payload && this.pc.signalingState === "have-local-offer") {
+            this.respondeu = true;
+            clearTimeout(this.prazo);
+            await this.pc.setRemoteDescription(s.payload);
+            this.prazo = setTimeout(() => { if (this.pc && this.pc.connectionState !== "connected") this.falhar("falhou") }, 25000);
+          } else if (s.tipo === "ice" && s.payload) {
+            await this.pc.addIceCandidate(s.payload).catch(() => {});
+          } else if (s.tipo === "tchau") {
+            return this.falhar(s.payload && s.payload.motivo === "cheio" ? "cheio" : "encerrado");
+          }
+        }
+      } catch {}
+      // conectou: daqui pra frente é direto com o PC; para de perguntar ao Supabase (cada pergunta custa)
+      if (this.fim || (this.pc && this.pc.connectionState === "connected")) return;
+      this.timer = setTimeout(laco, 1200);
+    };
+    laco();
+  }
+  falhar(motivo) {
+    if (this.fim) return;
+    this.fechar();
+    this.avisa("fim", motivo);
+  }
+  fechar() {
+    if (this.fim) return;
+    this.fim = true;
+    clearTimeout(this.timer); clearTimeout(this.prazo);
+    if (this.pc) {
+      // avisa o PC pra liberar a vaga na hora (keepalive: funciona até fechando a aba)
+      const c = conta.ler();
+      if (c && this.ofertou) post("ftcam-sinal", {acao: "enviar", id: this.ap.id, token: c.acesso, sessao: this.sessao,
+                                  lado: "app", tipo: "tchau"}, true).catch(() => {});
+      try { this.pc.close() } catch {}
+    }
+  }
+}
+
+const MOTIVOS = {
+  cheio: "Já tem gente demais assistindo de fora neste computador agora (o limite protege o PC). Feche um dos aparelhos e tente de novo.",
+  "sem resposta": "O FTCam do computador não respondeu. Confira se ele está aberto e com o \"Acesso de fora\" ligado.",
+  acesso: "Esta conta não tem acesso a este FTCam. Peça para o dono te convidar.",
+  sinal: "Não consegui falar com o servidor. Confira a internet e tente de novo.",
+  falhou: "A conexão com o computador caiu. Tente de novo.",
+  encerrado: "O FTCam do computador encerrou a transmissão.",
+  "canal fechou": "A conexão com o computador caiu.",
+  demorou: "O computador demorou demais para responder.",
+};
+const motivoTexto = m => MOTIVOS[m] || ("erro: " + m);
+
+// Canal de dados SÓ de leitura com um PC: prévia, lista de gravações, miniatura e vídeo.
+// Pedido = {"n", "q", ...}; arquivo chega como cabeçalho {"n","bin","tipo"} + pedaços (4 bytes de n + dados).
+class CanalDados {
+  constructor(ap) {
+    this.ap = ap; this.n = 0; this.pedidos = new Map();
+    this.ch = null; this.cx = null; this.abrindo = null;
+    this.falhas = 0; this.proxima = 0; this.erro = "";
+  }
+  pronto() { return !!(this.ch && this.ch.readyState === "open") }
+  abrir() {
+    if (this.pronto()) return Promise.resolve();
+    if (this.abrindo) return this.abrindo;
+    if (Date.now() < this.proxima) return Promise.reject(new Error(this.erro || "falhou"));
+    this.abrindo = new Promise((ok, falha) => {
+      const cx = this.cx = new Conexao(this.ap, {modo: "dados"}, pc => {
+        const ch = pc.createDataChannel("ftcam");
+        ch.binaryType = "arraybuffer";
+        ch.onopen = () => { this.ch = ch; this.falhas = 0; this.erro = ""; atualizaNotas(); ok() };
+        ch.onmessage = e => this.recebe(e.data);
+        ch.onclose = () => { if (this.ch === ch) { this.ch = null; this.derruba("canal fechou") } };
+      });
+      cx.ao.fim = motivo => {
+        if (cx !== this.cx) return falha(new Error(motivo));   // fechado de propósito (fechar())
+        // não insiste em seguida: cada tentativa usa a internet do PC e a cota de conexão
+        this.falhas++;
+        this.proxima = Date.now() + Math.min(300e3, 15e3 * 2 ** (this.falhas - 1));
+        this.erro = motivo; this.ch = null;
+        this.derruba(motivo); atualizaNotas();
+        falha(new Error(motivo));
+      };
+      cx.abrir();
+      setTimeout(() => { if (cx === this.cx && !this.pronto()) cx.falhar("sem resposta") }, 45000);
+    }).finally(() => { this.abrindo = null });
+    return this.abrindo;
+  }
+  envia(o) {
+    try { if (this.pronto()) { this.ch.send(JSON.stringify(o)); return true } } catch {}
+    return false;
+  }
+  async pedir(q, extra, op) {
+    op = op || {};
+    await this.abrir();
+    if (op.sinal && op.sinal.aborted) throw new Error("cancelado");
+    const n = ++this.n;
+    return new Promise((ok, falha) => {
+      const p = {ok, falha, progresso: op.progresso, partes: [], tam: -1, recebido: 0, tipo: "", vivo: Date.now()};
+      this.pedidos.set(n, p);
+      if (op.sinal) op.sinal.addEventListener("abort", () => {
+        if (this.pedidos.delete(n)) { this.envia({n: 0, q: "cancelar", alvo: n}); falha(new Error("cancelado")) }
+      });
+      if (!this.envia(Object.assign({n, q}, extra))) { this.pedidos.delete(n); falha(new Error("canal fechou")) }
+    });
+  }
+  recebe(d) {
+    if (typeof d === "string") {
+      let m; try { m = JSON.parse(d) } catch { return }
+      const p = this.pedidos.get(m.n);
+      if (!p) return;
+      p.vivo = Date.now();
+      if (m.erro) { this.pedidos.delete(m.n); p.falha(new Error(m.erro)) }
+      else if (m.bin != null) { p.tam = m.bin; p.tipo = m.tipo || ""; if (!m.bin) this.termina(m.n, p) }
+      else { this.pedidos.delete(m.n); p.ok(m) }
+      return;
+    }
+    if (d.byteLength < 4) return;
+    const n = new DataView(d).getUint32(0);
+    const p = this.pedidos.get(n);
+    if (!p) return;
+    p.vivo = Date.now();
+    p.partes.push(new Uint8Array(d, 4));
+    p.recebido += d.byteLength - 4;
+    if (p.progresso) p.progresso(p.recebido, p.tam);
+    if (p.tam >= 0 && p.recebido >= p.tam) this.termina(n, p);
+  }
+  termina(n, p) { this.pedidos.delete(n); p.ok(new Blob(p.partes, {type: p.tipo})) }
+  derruba(motivo) {
+    const lista = [...this.pedidos.values()];
+    this.pedidos.clear();
+    for (const p of lista) p.falha(new Error(motivo));
+  }
+  vigia() {   // pedido parado há muito tempo (PC travou ou caiu): desiste
+    for (const [n, p] of this.pedidos) if (Date.now() - p.vivo > 40000) { this.pedidos.delete(n); p.falha(new Error("demorou")) }
+  }
+  fechar() {
+    const cx = this.cx;
+    this.cx = null; this.ch = null;
+    if (cx) cx.falhar("canal fechou");   // solta quem estava esperando abrir
+    this.derruba("canal fechou");
+  }
+}
+function canalDe(ap) {
+  let c = canais[ap.id];
+  if (!c) c = canais[ap.id] = new CanalDados(ap);
+  c.ap = ap;
+  return c;
+}
+setInterval(() => { for (const k in canais) canais[k].vigia() }, 5000);
+
+// ------------------------------------------------------------------ lista de computadores e câmeras
+async function atualizarAparelhos() {
+  let r;
+  try {
+    r = await post("ftcam-sinal", {acao: "meus", token: await token()});
+    if (r._status === 401) r = await post("ftcam-sinal", {acao: "meus", token: await token(true)});
+  } catch {
+    if (!estado.aparelhos.length) $("#pcs").replaceChildren(el("p", {class: "info", text: "Sem internet. Tentando de novo…"}));
+    return;
+  }
+  if (r._status === 401) return sair("Seu login venceu. Entre de novo.");
+  if (!Array.isArray(r.aparelhos)) return;
+  // online primeiro; depois os próprios antes dos de convidado
+  estado.aparelhos = r.aparelhos.sort((a, b) => (b.online - a.online) || (!!a.convidado - !!b.convidado) ||
+                                                String(a.nome || "").localeCompare(String(b.nome || "")));
+  for (const ap of estado.aparelhos) if (canais[ap.id]) canais[ap.id].ap = ap;
+  const ass = JSON.stringify(estado.aparelhos.map(a => [a.id, a.nome, a.online, a.versao, a.convidado,
+                                                         (a.cameras || []).map(c => [c.id, c.nome, c.online])]));
+  if (ass !== estado.assinatura) { estado.assinatura = ass; renderVivo(); renderFiltros() }
+  else atualizaVistos();
+}
+function atualizaVistos() {
+  for (const ap of estado.aparelhos) {
+    const s = document.querySelector(`[data-visto="${ap.id}"]`);
+    if (s) s.textContent = textoVisto(ap);
+  }
+}
+const textoVisto = ap => ap.online ? "ligado" : "desligado" + (ap.visto_em ? " · visto " + haQuanto(ap.visto_em) : "");
+
+function renderVivo() {
+  const box = $("#pcs");
+  box.replaceChildren();
+  if (!estado.aparelhos.length) {
+    box.append(el("div", {class: "vazio-geral"},
+      el("h2", {text: "Nenhum FTCam nesta conta"}),
+      el("p", {text: "No FTCam do computador, abra \"Acesso de fora (ver na rua)\" e entre com esta mesma conta Google. " +
+                     "Se as câmeras são de outra pessoa, peça para ela te convidar pelo seu email."})));
+    return;
+  }
+  for (const ap of estado.aparelhos) {
+    const cams = ap.cameras || [];
+    const cab = el("div", {class: "pccab"},
+      el("h2", {}, el("span", {class: "dot " + (ap.online ? "on" : "off")}), ap.nome || "FTCam"),
+      el("span", {class: "mut", "data-visto": ap.id, text: textoVisto(ap)}),
+      ap.convidado ? el("span", {class: "chip", text: "convidado"}) : null,
+      el("span", {class: "nota", "data-nota": ap.id}));
+    const aviso = ap.online && !suporta(ap) ? el("div", {class: "aviso",
+      text: `Este FTCam está na versão ${ap.versao || "antiga"}. O ao vivo já funciona; atualize o FTCam do computador para ter as prévias, o HD e as gravações por aqui.`}) : null;
+    const grade = el("div", {class: "grade"}, ...cams.map(c => tile(ap, c)));
+    if (!cams.length) grade.append(el("p", {class: "mut", text: "Nenhuma câmera neste computador."}));
+    box.append(el("section", {class: "pc"}, cab, aviso, grade));
+  }
+  atualizaNotas();
+  acordar();
+}
+function tile(ap, cam) {
+  const chave = ap.id + "/" + cam.id;
+  let img = previas.get(chave);
+  if (!img) {
+    img = el("img", {alt: ""});
+    img.onload = () => img.classList.add("ok");
+    previas.set(chave, img);
+  }
+  const ligada = ap.online && cam.online !== false;
+  return el("button", {class: "cam", type: "button", disabled: !ap.online, onclick: () => abrirVisor(ap, cam),
+                       "aria-label": "Ver " + (cam.nome || "câmera") + " ao vivo"},
+    el("div", {class: "ico"}, svg(ICONES.camera)),
+    img,
+    el("div", {class: "play"}, svg(ICONES.play, "currentColor")),
+    el("div", {class: "rot"}, el("span", {class: "dot " + (ligada ? "on" : "off")}), el("b", {text: cam.nome || "Câmera"})),
+    !ap.online ? el("span", {class: "selo", text: "PC desligado"}) : (!ligada ? el("span", {class: "selo", text: "sem sinal"}) : null));
+}
+function atualizaNotas() {
+  for (const ap of estado.aparelhos) {
+    const s = document.querySelector(`[data-nota="${ap.id}"]`);
+    if (!s) continue;
+    const c = canais[ap.id];
+    s.textContent = c && c.erro && ap.online && suporta(ap) ? "Prévias e gravações indisponíveis: " + motivoTexto(c.erro) : "";
+  }
+}
+function naTela(e) {
+  const r = e.getBoundingClientRect();
+  return r.width > 0 && r.bottom > -100 && r.top < innerHeight + 100;
+}
+function trocaImagem(img, blob) {
+  const velho = img.dataset.url;
+  const u = URL.createObjectURL(blob);
+  img.dataset.url = u;
+  img.src = u;
+  if (velho) setTimeout(() => URL.revokeObjectURL(velho), 2000);
+}
+// prévias: uma foto pequena de cada câmera a cada ~10 s (só das que estão na tela, com a página aberta)
+async function previasDoPC(ap) {
+  const canal = canalDe(ap);
+  for (const cam of ap.cameras || []) {
+    const img = previas.get(ap.id + "/" + cam.id);
+    if (!img || !img.isConnected || !naTela(img)) continue;
+    try {
+      const larg = img.clientWidth * (devicePixelRatio || 1) > 420 ? 640 : 480;
+      trocaImagem(img, await canal.pedir("foto", {cam: cam.id, larg}));
+    } catch {
+      if (!canal.pronto()) return;   // PC não respondeu: tenta na próxima volta
+    }
+  }
+}
+async function lacoPrevias() {
+  for (;;) {
+    if (!document.hidden && estado.aba === "vivo" && !estado.visor)
+      await Promise.all(estado.aparelhos.filter(a => a.online && suporta(a)).map(a => previasDoPC(a).catch(() => {})));
+    await espera(10000);
+  }
+}
+
+// ------------------------------------------------------------------ ao vivo de uma câmera
+const vid = $("#vid");
+function abrirVisor(ap, cam) {
+  if (estado.visor) fecharVisor(true);
+  estado.visor = {ap, cam, q: "alta", cx: null, tentativas: 0};   // sempre abre na Alta
+  $("#vNome").textContent = cam.nome || "Câmera";
+  $("#visor").hidden = false;
+  document.body.classList.add("travado");
+  history.pushState({visor: 1}, "");
+  conectarVisor();
+}
+function fecharVisor(semHistorico) {
+  const v = estado.visor;
+  if (!v) return;
+  estado.visor = null;
+  clearTimeout(v.checa);
+  if (v.cx) v.cx.fechar();
+  vid.pause(); vid.srcObject = null;
+  $("#visor").hidden = true;
+  document.body.classList.remove("travado");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!semHistorico && history.state && history.state.visor) history.back();
+  acordar();
+}
+function estadoVisor(t, cor) { $("#vEst").textContent = t; $("#vDot").className = "dot " + (cor || "") }
+function msgVisor(t, carregando) {
+  $("#vMsg").hidden = !t;
+  $("#vMsgT").textContent = t || "";
+  $("#vSpin").hidden = !carregando;
+  $("#vDeNovo").hidden = !!carregando;
+}
+function marcaQualidade() {
+  const q = estado.visor ? estado.visor.q : "";
+  document.querySelectorAll("#visor .seg button").forEach(b => b.classList.toggle("on", b.dataset.q === q));
+}
+function marcaSom() {
+  $("#vSom").replaceChildren(svg(estado.mudo ? ICONES.mudo : ICONES.som));
+  $("#vSom").title = estado.mudo ? "Ligar o som" : "Tirar o som";
+}
+function resolucao() {
+  const v = estado.visor, w = vid.videoWidth, h = vid.videoHeight, c = $("#vRes");
+  if (!v || !w) { c.hidden = true; return }
+  c.hidden = false;
+  c.textContent = w + "×" + h + (h >= 1080 ? " · Full HD" : h >= 720 ? " · HD" : "");
+  let dica = "";
+  if (v.q === "alta" && h < 720)
+    dica = suporta(v.ap) ? "O HD só sai quando a câmera está em Alta no FTCam do computador."
+                         : "Atualize o FTCam do computador para ver em HD por aqui.";
+  $("#vDica").textContent = dica;
+}
+function h264Primeiro(tr) {
+  // o HD vai do jeito que a câmera grava (H.264), sem o PC recompactar: o navegador precisa aceitar H.264
+  if (!tr.setCodecPreferences || !window.RTCRtpReceiver || !RTCRtpReceiver.getCapabilities) return;
+  const todos = RTCRtpReceiver.getCapabilities("video").codecs;
+  const h = todos.filter(c => /h264/i.test(c.mimeType));
+  if (!h.length) return;
+  const modo1 = c => /packetization-mode=1/.test(c.sdpFmtpLine || "") ? 0 : 1;
+  h.sort((a, b) => modo1(a) - modo1(b));
+  try { tr.setCodecPreferences([...h, ...todos.filter(c => !/h264/i.test(c.mimeType))]) } catch {}
+}
+function tocar() {
+  vid.muted = estado.mudo;
+  vid.play().catch(() => {   // navegador não deixou tocar com som sozinho: começa mudo
+    vid.muted = true; estado.mudo = true; marcaSom();
+    vid.play().catch(() => {});
+  });
+}
+function conectarVisor() {
+  const v = estado.visor;
+  if (!v) return;
+  if (v.cx) { v.cx.fechar(); v.fechouEm = Date.now() }
+  clearTimeout(v.checa);
+  vid.srcObject = null;
+  marcaQualidade(); resolucao(); marcaSom();
+  $("#vDica").textContent = "";
+  msgVisor("Conectando ao FTCam do computador…", true);
+  estadoVisor("conectando…");
+  const fluxo = new MediaStream();
+  const cx = v.cx = new Conexao(v.ap, {cam: v.cam.id, qualidade: v.q}, pc => {
+    const tv = pc.addTransceiver("video", {direction: "recvonly"});
+    pc.addTransceiver("audio", {direction: "recvonly"});
+    if (v.q === "alta") h264Primeiro(tv);
+    pc.ontrack = e => {
+      fluxo.addTrack(e.track);
+      if (vid.srcObject !== fluxo) { vid.srcObject = fluxo; tocar() }
+    };
+  });
+  cx.ao.cota = () => toast("A cota diária de conexão de fora acabou: tentando direto (pode não funcionar fora de casa).", 8000);
+  cx.ao.estado = t => { if (cx === v.cx) estadoVisor(t, "off") };
+  cx.ao.conectou = () => {
+    if (cx !== v.cx) return;
+    estadoVisor("ao vivo", "on");
+    if (!vid.videoWidth) msgVisor("Esperando a imagem da câmera…", true);
+    conferirImagem(v, cx);
+  };
+  cx.ao.fim = motivo => {
+    if (cx !== v.cx || estado.visor !== v) return;
+    // trocou Alta/Leve e a vaga da conexão anterior ainda não liberou no PC: tenta de novo sozinho
+    if (motivo === "cheio" && v.fechouEm && Date.now() - v.fechouEm < 12000 && v.tentativas++ < 3) {
+      setTimeout(() => { if (estado.visor === v && v.cx === cx) conectarVisor() }, 2500);
+      return;
+    }
+    vid.srcObject = null;
+    estadoVisor("desconectado", "off");
+    msgVisor(motivoTexto(motivo), false);
+  };
+  cx.abrir();
+}
+// conectou mas a imagem não aparece: navegador sem o H.264 do HD cai pro Leve; câmera sem imagem avisa
+function conferirImagem(v, cx) {
+  const inicio = Date.now();
+  const laco = async () => {
+    if (estado.visor !== v || v.cx !== cx || cx.fim || vid.videoWidth) return;
+    let bytes = 0, quadros = 0;
+    try {
+      (await cx.pc.getStats()).forEach(s => {
+        if (s.type === "inbound-rtp" && (s.kind || s.mediaType) === "video") { bytes = s.bytesReceived || 0; quadros = s.framesDecoded || 0 }
+      });
+    } catch {}
+    const t = Date.now() - inicio;
+    if (v.q === "alta" && t > 9000 && bytes > 150000 && !quadros) {
+      v.q = "leve";
+      toast("Este navegador não conseguiu abrir o HD desta câmera. Mostrando em Leve.", 7000);
+      return conectarVisor();
+    }
+    if (t > 20000 && !bytes) return msgVisor("A câmera não está mandando imagem agora. Ela está ligada?", false);
+    v.checa = setTimeout(laco, 1500);
+  };
+  v.checa = setTimeout(laco, 1500);
+}
+vid.addEventListener("loadedmetadata", resolucao);
+vid.addEventListener("resize", resolucao);
+vid.addEventListener("playing", () => { if (estado.visor) msgVisor("") });
+$("#vFechar").onclick = () => fecharVisor();
+$("#vDeNovo").onclick = () => { if (estado.visor) { estado.visor.tentativas = 0; estado.visor.fechouEm = 0; conectarVisor() } };
+document.querySelectorAll("#visor .seg button").forEach(b => b.onclick = () => {
+  const v = estado.visor;
+  if (!v || v.q === b.dataset.q) return;
+  v.q = b.dataset.q; v.tentativas = 0;
+  conectarVisor();
+});
+$("#vSom").onclick = () => { estado.mudo = !estado.mudo; vid.muted = estado.mudo; marcaSom() };
+$("#vTela").onclick = () => {
+  if (document.fullscreenElement) return document.exitFullscreen().catch(() => {});
+  const alvo = $("#visor");
+  if (alvo.requestFullscreen) alvo.requestFullscreen().catch(() => {});
+  else if (vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();   // iPhone
+};
+addEventListener("popstate", () => {
+  if (!$("#clipe").hidden) fecharClipe(true);
+  else if (estado.visor) fecharVisor(true);
+});
+addEventListener("keydown", e => {
+  if (e.key !== "Escape" || document.fullscreenElement) return;
+  if (!$("#clipe").hidden) fecharClipe(); else if (estado.visor) fecharVisor();
+});
+
+// ------------------------------------------------------------------ gravações
+const grav = {apId: "", cam: "", dia: diaISO(new Date()), gen: 0};
+const apDe = id => estado.aparelhos.find(a => a.id === id);
+function renderFiltros() {
+  const sel = $("#gPC");
+  if (!apDe(grav.apId)) {
+    const melhor = estado.aparelhos.find(a => a.online && suporta(a)) || estado.aparelhos[0];
+    grav.apId = melhor ? melhor.id : "";
+  }
+  sel.replaceChildren(...estado.aparelhos.map(a => el("option", {value: a.id, text: (a.nome || "FTCam") + (a.online ? "" : " (desligado)")})));
+  sel.value = grav.apId;
+  sel.hidden = estado.aparelhos.length < 2;
+  const ap = apDe(grav.apId), cams = ap ? ap.cameras || [] : [];
+  if (grav.cam && !cams.some(c => c.id === grav.cam)) grav.cam = "";
+  $("#gCam").replaceChildren(el("option", {value: "", text: "Todas as câmeras"}),
+                             ...cams.map(c => el("option", {value: c.id, text: c.nome || "Câmera"})));
+  $("#gCam").value = grav.cam;
+  $("#gDia").value = grav.dia;
+  $("#gDia").max = diaISO(new Date());
+  // PC ligou, desligou ou atualizou com a aba aberta: busca de novo
+  if (estado.aba === "grav" && (!grav.carregado || marcaAp(ap) !== grav.marca)) carregarGravacoes();
+}
+const marcaAp = ap => ap ? ap.id + "|" + ap.online + "|" + ap.versao : "";
+function infoGrav(texto, carregando, deNovo) {
+  const box = $("#gInfo");
+  box.hidden = !texto;
+  box.replaceChildren(...[carregando ? el("span", {class: "spin"}) : null, el("span", {text: texto || ""}),
+    deNovo ? el("button", {class: "btn sec", type: "button", text: "Tentar de novo", onclick: () => carregarGravacoes(true)}) : null]
+    .filter(Boolean));
+}
+async function carregarGravacoes(deNovo) {
+  const gen = ++grav.gen;
+  grav.carregado = true;
+  limpaMiniaturas();
+  $("#gLista").replaceChildren();
+  $("#gConta").textContent = "";
+  const ap = apDe(grav.apId);
+  grav.marca = marcaAp(ap);
+  if (!ap) return infoGrav(estado.aparelhos.length ? "" : "Nenhum computador nesta conta.");
+  if (!ap.online) return infoGrav(`O computador "${ap.nome || "FTCam"}" está desligado. As gravações ficam nele: ligue o PC para ver.`);
+  if (!suporta(ap)) return infoGrav(`Atualize o FTCam deste computador (está na versão ${ap.versao || "antiga"}) para ver as gravações por aqui.`);
+  infoGrav("Buscando as gravações no computador…", true);
+  const canal = canalDe(ap);
+  if (deNovo && !canal.pronto()) canal.proxima = 0;
+  const [a, m, d] = grav.dia.split("-").map(Number);
+  const desde = new Date(a, m - 1, d).getTime() / 1000, ate = new Date(a, m - 1, d + 1).getTime() / 1000 - 0.001;
+  try {
+    const r = await canal.pedir("alertas", {cam: grav.cam || null, desde, ate, limite: 500});
+    if (gen !== grav.gen) return;
+    const lista = r.r || [];
+    $("#gConta").textContent = r.total ? r.total + (r.total === 1 ? " gravação" : " gravações") + (r.total > lista.length ? ` (mostrando ${lista.length})` : "") : "";
+    if (!lista.length) return infoGrav("Nenhuma gravação neste dia" + (grav.cam ? " nesta câmera." : "."));
+    infoGrav("");
+    $("#gLista").replaceChildren(...lista.map(al => cartao(ap, al)));
+  } catch (e) {
+    if (gen !== grav.gen) return;
+    infoGrav("Não consegui buscar as gravações. " + motivoTexto(e.message), false, true);
+  }
+}
+function rotulos(a) {
+  const t = [], vistos = new Set();
+  const poe = x => { x = String(x || "").trim(); if (x && !vistos.has(x.toLowerCase())) { vistos.add(x.toLowerCase()); t.push(x) } };
+  if (a.tipo && a.tipo !== "movimento") poe(a.tipo);
+  (a.objetos || []).forEach(poe); (a.rostos || []).forEach(poe); (a.pets || []).forEach(poe);
+  if (!t.length) poe("movimento");
+  return t.slice(0, 5);
+}
+function cartao(ap, a) {
+  const img = el("img", {alt: ""});
+  img.onload = () => img.classList.add("ok");
+  observaMiniatura(img, ap, a.id);
+  return el("button", {class: "grav", type: "button", onclick: () => abrirClipe(ap, a)},
+    el("div", {class: "gimg"}, el("div", {class: "ico"}, svg(ICONES.filme)), img,
+      el("span", {class: "hora", text: fmtHora(a.inicio)}),
+      a.duracao ? el("span", {class: "dur", text: fmtDur(a.duracao)}) : null),
+    el("div", {class: "ginfo"}, el("b", {text: a.camera || "Câmera"}),
+      el("div", {class: "tags"}, ...rotulos(a).map(x => el("span", {text: x}))),
+      a.mb != null ? el("small", {text: String(a.mb).replace(".", ",") + " MB"}) : null));
+}
+// miniaturas: só das que aparecem na tela, 3 por vez
+const filaMini = [], urlsMini = [];
+let miniRodando = 0;
+const olho = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) { olho.unobserve(e.target); filaMini.push(e.target); puxaMini() }
+}, {rootMargin: "300px"});
+function observaMiniatura(img, ap, id) { img._ap = ap; img._id = id; img._gen = grav.gen; olho.observe(img) }
+function puxaMini() {
+  while (miniRodando < 3 && filaMini.length) {
+    const img = filaMini.shift();
+    if (img._gen !== grav.gen) continue;
+    miniRodando++;
+    canalDe(img._ap).pedir("miniatura", {alerta: img._id})
+      .then(b => { if (img._gen !== grav.gen) return; const u = URL.createObjectURL(b); urlsMini.push(u); img.src = u })
+      .catch(() => {})
+      .finally(() => { miniRodando--; puxaMini() });
+  }
+}
+function limpaMiniaturas() { olho.disconnect(); filaMini.length = 0; urlsMini.splice(0).forEach(u => URL.revokeObjectURL(u)) }
+$("#gPC").onchange = e => { grav.apId = e.target.value; grav.cam = ""; renderFiltros(); carregarGravacoes() };
+$("#gCam").onchange = e => { grav.cam = e.target.value; carregarGravacoes() };
+$("#gDia").onchange = e => { if (e.target.value) { grav.dia = e.target.value; carregarGravacoes() } };
+function mudaDia(n) {
+  const [a, m, d] = grav.dia.split("-").map(Number);
+  const novo = diaISO(new Date(a, m - 1, d + n));
+  if (novo > diaISO(new Date())) return;
+  grav.dia = novo; $("#gDia").value = novo;
+  carregarGravacoes();
+}
+$("#gAntes").onclick = () => mudaDia(-1);
+$("#gDepois").onclick = () => mudaDia(1);
+
+// uma gravação: baixa do PC (com barra de progresso) e toca aqui; dá pra salvar no aparelho
+let clipeAtual = null;
+async function abrirClipe(ap, a) {
+  fecharClipe(true);
+  const ctl = new AbortController();
+  const atual = clipeAtual = {ctl, url: ""};
+  $("#cTit").textContent = (a.camera || "Câmera") + " · " + fmtData(a.inicio) + " " + fmtHora(a.inicio);
+  $("#cInfo").textContent = [rotulos(a).join(", "), a.duracao ? fmtDur(a.duracao) : "", a.mb != null ? String(a.mb).replace(".", ",") + " MB" : ""].filter(Boolean).join(" · ");
+  const v = $("#cVid");
+  v.hidden = true; v.removeAttribute("src");
+  $("#cBaixar").hidden = true;
+  $("#cProg").hidden = false;
+  $("#cProgT").textContent = "Trazendo o vídeo do computador…";
+  $("#cBarra").style.width = "0";
+  $("#clipe").hidden = false;
+  document.body.classList.add("travado");
+  history.pushState({clipe: 1}, "");
+  try {
+    const b = await canalDe(ap).pedir("clipe", {alerta: a.id}, {sinal: ctl.signal, progresso: (r, t) => {
+      if (t > 0) { $("#cBarra").style.width = Math.min(100, r / t * 100).toFixed(1) + "%"; $("#cProgT").textContent = `Trazendo o vídeo do computador… ${fmtMB(r)} de ${fmtMB(t)}` }
+    }});
+    if (clipeAtual !== atual) return;
+    atual.url = URL.createObjectURL(b);
+    $("#cProg").hidden = true;
+    v.hidden = false; v.src = atual.url;
+    v.play().catch(() => {});
+    const bx = $("#cBaixar");
+    bx.href = atual.url;
+    const d = new Date(a.inicio * 1000);
+    bx.download = `FTCam ${a.camera || "camera"} ${diaISO(d)} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.mp4`.replace(/[\\/:*?"<>|]+/g, "_");
+    bx.hidden = false;
+  } catch (e) {
+    if (clipeAtual !== atual || ctl.signal.aborted) return;
+    $("#cProgT").textContent = "Não consegui trazer o vídeo. " + motivoTexto(e.message);
+  }
+}
+function fecharClipe(semHistorico) {
+  if ($("#clipe").hidden) return;
+  if (clipeAtual) { clipeAtual.ctl.abort(); if (clipeAtual.url) URL.revokeObjectURL(clipeAtual.url) }
+  clipeAtual = null;
+  const v = $("#cVid"); v.pause(); v.removeAttribute("src"); v.load();
+  $("#clipe").hidden = true;
+  if (!estado.visor) document.body.classList.remove("travado");
+  if (!semHistorico && history.state && history.state.clipe) history.back();
+}
+$("#cFechar").onclick = () => fecharClipe();
+$("#clipe").addEventListener("click", e => { if (e.target.id === "clipe") fecharClipe() });
+
+// ------------------------------------------------------------------ abas e ciclo da página
+function mostraAba(aba) {
+  estado.aba = aba;
+  document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("on", b.dataset.aba === aba));
+  $("#abaVivo").hidden = aba !== "vivo";
+  $("#abaGrav").hidden = aba !== "grav";
+  if (aba === "grav" && (!grav.carregado || marcaAp(apDe(grav.apId)) !== grav.marca)) carregarGravacoes();
+  acordar();
+}
+document.querySelectorAll(".abas button").forEach(b => b.onclick = () => mostraAba(b.dataset.aba));
+$("#btnSair").onclick = () => sair();
+$("#btnGoogle").onclick = entrar;
+
+let escondidaT = null;
+document.addEventListener("visibilitychange", () => {
+  clearTimeout(escondidaT);
+  if (document.hidden) {
+    // aba esquecida aberta: depois de 2 min solta a conexão com o PC (volta sozinha quando abrir)
+    escondidaT = setTimeout(() => { for (const k in canais) if (!canais[k].pedidos.size) canais[k].fechar() }, 120000);
+  } else {
+    atualizarAparelhos();
+    acordar();
+  }
+});
+addEventListener("pagehide", () => {
+  for (const k in canais) canais[k].fechar();
+  if (estado.visor && estado.visor.cx) estado.visor.cx.fechar();
+});
+
+async function iniciar() {
+  const erro = voltaDoLogin();
+  const aviso = sessionStorage.getItem("ftcamWeb.aviso");
+  sessionStorage.removeItem("ftcamWeb.aviso");
+  if (!conta.ler()) {
+    $("#telaLogin").hidden = false;
+    const msg = erro ? "O login não foi concluído (" + erro + "). Tente de novo." : aviso || "";
+    $("#loginErro").hidden = !msg;
+    $("#loginErro").textContent = msg;
+    return;
+  }
+  if (!window.RTCPeerConnection) {
+    $("#telaApp").hidden = false;
+    $("#pcs").replaceChildren(el("p", {class: "info", text: "Este navegador não tem WebRTC. Use o Chrome, Edge, Firefox ou Safari atualizado."}));
+    return;
+  }
+  $("#telaApp").hidden = false;
+  $("#email").textContent = emailDoToken(conta.ler().acesso);
+  marcaSom();
+  await atualizarAparelhos();
+  setInterval(() => { if (!document.hidden) atualizarAparelhos() }, 30000);
+  lacoPrevias();
+}
+iniciar();
+</script>
+</body>
+</html>
