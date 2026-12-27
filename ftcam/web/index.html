@@ -446,11 +446,16 @@ class Conexao {
     sinal(this.ap.id, {acao: "enviar", sessao: this.sessao, lado: "app", tipo, payload}).catch(() => {});
   }
   escutar() {
+    // espera longa: o Supabase segura a pergunta até chegar a resposta do PC (cada pergunta gasta cota)
     let desde = "1970-01-01T00:00:00Z";
     const laco = async () => {
       if (this.fim) return;
+      const t0 = Date.now();
+      let pausa = 2000;   // falhou (sem internet, servidor recusou): espera um pouco
       try {
-        const r = await sinal(this.ap.id, {acao: "buscar", sessao: this.sessao, lado: "app", desde});
+        const r = await sinal(this.ap.id, {acao: "buscar", sessao: this.sessao, lado: "app", desde, esperar: 15});
+        // Supabase antigo (sem espera longa) responde vazio na hora: pergunta no ritmo de antes
+        pausa = !(r.sinais || []).length && Date.now() - t0 < 1000 ? 1200 : 0;
         for (const s of r.sinais || []) {
           if (this.fim) return;
           desde = s.criado_em;
@@ -468,7 +473,7 @@ class Conexao {
       } catch {}
       // conectou: daqui pra frente é direto com o PC; para de perguntar ao Supabase (cada pergunta custa)
       if (this.fim || (this.pc && this.pc.connectionState === "connected")) return;
-      this.timer = setTimeout(laco, 1200);
+      this.timer = setTimeout(laco, pausa);
     };
     laco();
   }
@@ -602,7 +607,9 @@ function canalDe(ap) {
 setInterval(() => { for (const k in canais) canais[k].vigia() }, 5000);
 
 // ------------------------------------------------------------------ lista de computadores e câmeras
+let listaT = 0, mexeu = Date.now();
 async function atualizarAparelhos() {
+  listaT = Date.now();
   let r;
   try {
     r = await post("ftcam-sinal", {acao: "meus", token: await token()});
@@ -1050,7 +1057,7 @@ document.addEventListener("visibilitychange", () => {
     // aba esquecida aberta: depois de 2 min solta a conexão com o PC (volta sozinha quando abrir)
     escondidaT = setTimeout(() => { for (const k in canais) if (!canais[k].pedidos.size) canais[k].fechar() }, 120000);
   } else {
-    atualizarAparelhos();
+    if (Date.now() - listaT > 60000) atualizarAparelhos();
     acordar();
   }
 });
@@ -1079,7 +1086,14 @@ async function iniciar() {
   $("#email").textContent = emailDoToken(conta.ler().acesso);
   marcaSom();
   await atualizarAparelhos();
-  setInterval(() => { if (!document.hidden) atualizarAparelhos() }, 30000);
+  // lista: 1x por minuto com alguém mexendo; aba aberta e esquecida, 1x a cada 5 min (cada uma gasta cota)
+  for (const n of ["pointerdown", "keydown", "wheel"]) addEventListener(n, () => {
+    mexeu = Date.now();
+    if (Date.now() - listaT > 60000) atualizarAparelhos();
+  }, {capture: true, passive: true});
+  setInterval(() => {
+    if (!document.hidden && Date.now() - listaT >= (Date.now() - mexeu > 600000 ? 300000 : 60000) - 1000) atualizarAparelhos();
+  }, 15000);
   lacoPrevias();
 }
 iniciar();
